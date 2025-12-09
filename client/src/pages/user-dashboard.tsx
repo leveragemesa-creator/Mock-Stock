@@ -65,7 +65,7 @@ export default function UserDashboard() {
   });
 
   const { data: rankings, isLoading: rankingsLoading } = useQuery<UserRanking[]>({
-    queryKey: ["/api/admin/rankings"],
+    queryKey: ["/api/rankings"],
   });
 
   const { data: marketConfigData } = useQuery<MarketConfig>({

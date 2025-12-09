@@ -484,7 +484,8 @@ export async function registerRoutes(
     res.json({ message: "Timer set" });
   });
 
-  app.get("/api/admin/rankings", requireAuth, async (req, res) => {
+  // Public rankings endpoint (accessible to all logged-in users)
+  app.get("/api/rankings", requireAuth, async (req, res) => {
     const rankings = await storage.getRankings();
     res.json(rankings);
   });
