@@ -1,0 +1,457 @@
+Project: Mock Stock Trading Platform for College Event
+Build a full-stack trading platform with user and admin panels. Use Node.js/Express backend, React/Vite frontend, SQLite database, and Socket.IO for real-time updates.
+
+Tech Stack
+
+Backend: Node.js + Express + SQLite + Socket.IO
+Frontend: React + Vite + TailwindCSS
+Auth: Simple session-based (email/password)
+Real-time: Socket.IO for price updates
+
+
+Project Structure
+/
+├── server/
+│   ├── index.js (Express server + Socket.IO)
+│   ├── db.js (SQLite setup)
+│   ├── routes/
+│   │   ├── auth.js
+│   │   ├── stocks.js
+│   │   ├── orders.js
+│   │   ├── news.js
+│   │   ├── admin.js
+│   │   └── portfolio.js
+│   └── database.sqlite
+├── client/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── pages/
+│   │   │   ├── Login.jsx
+│   │   │   ├── UserDashboard.jsx
+│   │   │   ├── AdminDashboard.jsx
+│   │   │   ├── Stocks.jsx
+│   │   │   ├── StockDetail.jsx
+│   │   │   ├── News.jsx
+│   │   │   └── Funds.jsx
+│   │   ├── components/
+│   │   │   ├── Navbar.jsx
+│   │   │   ├── StockCard.jsx
+│   │   │   ├── OrderModal.jsx
+│   │   │   ├── NewsCard.jsx
+│   │   │   ├── PortfolioChart.jsx
+│   │   │   └── Timer.jsx
+│   │   └── utils/
+│   │       ├── socket.js
+│   │       └── api.js
+├── package.json
+└── README.md
+
+Database Schema (SQLite)
+Tables:
+1. users
+
+id (PRIMARY KEY)
+email (UNIQUE)
+password (hashed)
+team_name
+initial_funds (default: 1000000)
+current_funds
+role (user/admin)
+created_at
+
+2. stocks
+
+id (PRIMARY KEY)
+symbol (HDFC, VARUNBEV, COCHINSHIP, HAL, IRFC, ITC, ETERNAL, INDIGO, DMART, GROWW)
+name (full name)
+description (2-3 lines)
+current_price
+opening_price
+high_price
+low_price
+volatility_rating (Low/Medium/High)
+is_frozen (BOOLEAN)
+last_updated
+
+3. orders
+
+id (PRIMARY KEY)
+user_id (FOREIGN KEY)
+stock_id (FOREIGN KEY)
+type (market/limit)
+side (buy/sell)
+quantity
+price (for limit orders)
+status (pending/filled/cancelled)
+filled_price
+filled_at
+created_at
+
+4. holdings
+
+id (PRIMARY KEY)
+user_id (FOREIGN KEY)
+stock_id (FOREIGN KEY)
+quantity
+avg_buy_price
+last_updated
+
+5. transactions
+
+id (PRIMARY KEY)
+user_id (FOREIGN KEY)
+stock_id (FOREIGN KEY)
+type (buy/sell)
+quantity
+price
+total_amount
+pnl (for sell transactions)
+created_at
+
+6. news
+
+id (PRIMARY KEY)
+title
+content
+affected_stock_id (FOREIGN KEY, nullable)
+impact (positive/neutral/negative)
+severity (low/medium/high)
+created_at
+
+7. market_config
+
+id (PRIMARY KEY)
+is_open (BOOLEAN)
+market_end_time (timestamp)
+created_at
+
+
+Core Features to Build
+Backend (server/index.js)
+
+Express Setup
+
+CORS enabled
+JSON body parser
+Session middleware
+Socket.IO integration
+
+
+Socket.IO Events
+
+price-update: Emit to all users when stock price changes
+news-alert: Emit when admin posts news
+market-status: Emit market open/close status
+
+
+API Endpoints
+
+Auth Routes (/api/auth)
+
+POST /register - Register new team
+POST /login - Login user/admin
+GET /me - Get current user
+POST /logout - Logout
+
+Stock Routes (/api/stocks)
+
+GET / - Get all stocks with current prices
+GET /:id - Get single stock detail
+GET /:id/history - Get price history (for charts)
+
+Order Routes (/api/orders)
+
+POST /place - Place market/limit order
+GET /my-orders - Get user's orders
+GET /pending - Get pending limit orders
+POST /cancel/:id - Cancel pending order
+
+Portfolio Routes (/api/portfolio)
+
+GET /holdings - Get user's holdings
+GET /transactions - Get transaction history
+GET /stats - Get P&L, funds left, total invested
+
+News Routes (/api/news)
+
+GET / - Get all news (sorted by time)
+GET /stock/:id - Get news for specific stock
+
+Admin Routes (/api/admin) - Protected
+
+PUT /stock/:id/price - Update stock price manually
+POST /news - Post news with impact settings
+POST /trigger-event - Trigger market-wide event
+PUT /stock/:id/freeze - Freeze/unfreeze stock
+GET /rankings - Get team rankings
+PUT /market/status - Open/close market
+PUT /market/timer - Set market end time
+
+
+Background Jobs
+
+Auto-fill limit orders when price matches
+Calculate P&L for all users
+Update stock volatility based on price changes
+
+
+
+
+Frontend (client/src)
+1. Login.jsx
+
+Email/password form
+Redirect to UserDashboard or AdminDashboard based on role
+
+2. UserDashboard.jsx
+
+Layout with 3 tabs: Stocks, News, Funds
+Timer component at top (Market closes in: HH:MM:SS)
+Quick stats: Total Funds, Invested, Unrealized P&L
+
+3. Stocks.jsx
+
+Grid of stock cards
+Each card shows:
+
+Stock name
+Current price
+% change (green/red)
+Small sparkline chart
+
+
+Click card → StockDetail page
+
+4. StockDetail.jsx
+
+Stock name, description, volatility rating
+Current price, day high/low
+Mini price chart (last 1 hour)
+Latest news affecting this stock
+Buy/Sell buttons → OrderModal
+
+5. OrderModal.jsx
+
+Stock name, current price
+Order type selector: Market / Limit
+Quantity input
+For limit: price input
+Show available funds / holdings
+Calculate total cost
+Place Order button
+
+6. News.jsx
+
+List of news cards sorted by time
+Each card shows:
+
+Title
+Content
+Affected stock (if any)
+Impact badge (positive/neutral/negative)
+Timestamp
+
+
+
+7. Funds.jsx
+
+Portfolio Summary:
+
+Total funds left
+Total invested
+Current portfolio value
+Unrealized P&L
+Realized P&L
+
+
+Top 3 Gainers/Losers in portfolio
+Holdings table (stock, qty, avg price, current price, P&L)
+Transaction history
+Mini P&L chart
+
+8. AdminDashboard.jsx
+
+Price Control Section:
+
+List of 10 stocks
+Each has: Current price, input field, update button
+Quick buttons: +5%, -5%, +10%, -10%
+
+
+News Publisher:
+
+Title, content inputs
+Dropdown: Select affected stock
+Dropdowns: Impact (pos/neu/neg), Severity (low/med/high)
+Publish button
+
+
+Market Events:
+
+Preset buttons: "RBI Rate Cut", "Geopolitical Tension", "Tech Boom"
+Triggers price changes across multiple stocks
+
+
+Market Control:
+
+Open/Close market toggle
+Set end timer input
+Freeze individual stocks
+
+
+Rankings:
+
+Table showing all teams, portfolio value, P&L, rank
+
+
+
+9. Timer.jsx (Component)
+
+Countdown timer at top
+Shows: "Market closes in: HH:MM:SS"
+Turns red when < 5 minutes
+Shows "Market Closed" when time's up
+
+10. Socket Integration (utils/socket.js)
+
+Connect to Socket.IO server
+Listen for price-update → Update stock prices in real-time
+Listen for news-alert → Show toast notification
+Listen for market-status → Disable trading if closed
+
+
+Key Logic to Implement
+Order Execution
+Market Order:
+1. Check if market is open
+2. Check if stock is frozen
+3. For BUY:
+   - Check if user has enough funds
+   - Deduct funds
+   - Add to holdings (update avg price)
+   - Create transaction record
+4. For SELL:
+   - Check if user has enough holdings
+   - Add funds
+   - Reduce holdings
+   - Calculate realized P&L
+   - Create transaction record
+5. Mark order as filled
+6. Emit price update to all users
+Limit Order:
+1. Same checks as market order
+2. Create order with status = 'pending'
+3. Background job checks every 5 seconds:
+   - If current price matches limit price
+   - Execute as market order
+   - Mark as filled
+News Impact Logic
+When admin posts news:
+1. Get affected stock
+2. Calculate price change:
+   - Positive-Low: +1% to +3%
+   - Positive-Medium: +3% to +7%
+   - Positive-High: +7% to +12%
+   - Negative-Low: -1% to -3%
+   - Negative-Medium: -3% to -7%
+   - Negative-High: -7% to -12%
+3. Apply random variance (±0.5%)
+4. Update stock price in DB
+5. Emit price-update via Socket.IO
+6. Store news in DB
+7. Emit news-alert to all users
+P&L Calculation
+Unrealized P&L = Σ[(current_price - avg_buy_price) × quantity]
+Realized P&L = Σ[pnl from transactions where type='sell']
+Total P&L = Unrealized + Realized
+Ranking System
+At end or anytime:
+1. For each user:
+   - current_funds + Σ(holdings × current_price)
+2. Sort by total value DESC
+3. Assign ranks
+
+Initial Data Setup
+Seed 10 stocks with opening prices (fetch from live market or use these):
+
+HDFC Bank - ₹1650
+Varun Beverages - ₹620
+Cochin Shipyard - ₹2150
+HAL - ₹4200
+IRFC - ₹145
+ITC - ₹465
+Eternal - ₹330
+Interglobe Aviation - ₹4350
+Avenue Supermart - ₹3800
+Groww - ₹950
+
+Create 1 admin user:
+
+Email: admin@event.com
+Password: admin123
+Role: admin
+
+
+UI Design Guidelines
+
+Colors: Subtle blues, greys, white backgrounds
+Accents: Green for gains, red for losses
+Typography: Clean sans-serif (Inter or Poppins)
+Layout: Minimal, spacious, no clutter
+Buttons: Rounded corners, hover effects
+Cards: Subtle shadows, border radius
+
+Use TailwindCSS utility classes for everything.
+
+Real-time Updates
+
+Emit price-update whenever admin changes price
+Show toast notification for news alerts
+Update stock prices every 5-7 seconds with small random fluctuations (±0.5%) to simulate market movement
+Disable this auto-fluctuation if admin has frozen the stock
+
+
+End of Event Report
+Generate automatically when market closes:
+
+Team rankings (top 10)
+Total trades executed
+Most traded stock
+Biggest gainer/loser stock
+Timeline of major news events
+
+Display as a modal or separate page.
+
+Deployment on Replit
+
+Install dependencies:
+
+bash   npm install express sqlite3 socket.io bcrypt cors express-session
+   cd client && npm install
+
+Run backend:
+
+bash   node server/index.js
+
+Run frontend (separate terminal):
+
+bash   cd client && npm run dev
+
+Use Replit's webview for both
+
+
+Important Notes
+
+Keep everything in-memory or SQLite (no external DB)
+Use bcrypt for password hashing
+Session secret: random string
+Socket.IO must share same server as Express
+CORS must allow frontend URL
+Admin panel must check role before allowing actions
+All prices in rupees, 2 decimal places
+Validate all inputs (positive numbers, sufficient funds, etc.)
+Show loading states and error messages
+Make it mobile-responsive
+
+
+Build the entire project as described above. Start with backend setup, then database schema, then API routes, then frontend components. Make everything functional and polished.
