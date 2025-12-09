@@ -81,6 +81,21 @@ export default {
           busy: "rgb(239 68 68)",
           offline: "rgb(156 163 175)",
         },
+        gain: {
+          DEFAULT: "rgb(34 197 94)",
+          foreground: "rgb(255 255 255)",
+          muted: "rgb(34 197 94 / 0.1)",
+        },
+        loss: {
+          DEFAULT: "rgb(239 68 68)",
+          foreground: "rgb(255 255 255)",
+          muted: "rgb(239 68 68 / 0.1)",
+        },
+        warning: {
+          DEFAULT: "rgb(245 158 11)",
+          foreground: "rgb(255 255 255)",
+          muted: "rgb(245 158 11 / 0.1)",
+        },
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
