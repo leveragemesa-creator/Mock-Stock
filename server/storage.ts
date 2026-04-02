@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import bcrypt from "bcrypt";
 import type {
   User, InsertUser,
   Stock, InsertStock,
@@ -103,13 +104,8 @@ export class MemStorage implements IStorage {
       createdAt: new Date(),
     };
 
-    // Create admin user
-    this.createAdminUser();
-  }
-
-  private async createAdminUser() {
-    const bcrypt = await import("bcrypt");
-    const hashedPassword = await bcrypt.hash("admin123", 10);
+    // Create admin user synchronously so it's available immediately
+    const hashedPassword = bcrypt.hashSync("admin123", 10);
     const id = randomUUID();
     this.users.set(id, {
       id,
