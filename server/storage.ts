@@ -80,6 +80,8 @@ const INITIAL_STOCKS: Omit<Stock, "id" | "lastUpdated">[] = [
   { symbol: "GROWW", name: "Groww (Billdesk)", description: "Online investment and trading platform", currentPrice: 950, openingPrice: 950, highPrice: 950, lowPrice: 950, volatilityRating: "High", isFrozen: false },
 ];
 
+export const DEFAULT_USER_ID = "00000000-0000-0000-0000-000000000001";
+
 export class MemStorage implements IStorage {
   private users: Map<string, User> = new Map();
   private stocks: Map<string, Stock> = new Map();
@@ -106,15 +108,27 @@ export class MemStorage implements IStorage {
 
     // Create admin user synchronously so it's available immediately
     const hashedPassword = bcrypt.hashSync("admin123", 10);
-    const id = randomUUID();
-    this.users.set(id, {
-      id,
+    const adminId = randomUUID();
+    this.users.set(adminId, {
+      id: adminId,
       email: "admin@event.com",
       password: hashedPassword,
       teamName: "Admin",
       initialFunds: 1000000,
       currentFunds: 1000000,
       role: "admin",
+      createdAt: new Date(),
+    });
+
+    // Create default demo user (used when no login is required)
+    this.users.set(DEFAULT_USER_ID, {
+      id: DEFAULT_USER_ID,
+      email: "demo@event.com",
+      password: "",
+      teamName: "Demo Team",
+      initialFunds: 1000000,
+      currentFunds: 1000000,
+      role: "user",
       createdAt: new Date(),
     });
   }

@@ -1,8 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useLocation } from "wouter";
-import { TrendingUp, BarChart3, Newspaper, Wallet, LogOut, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { TrendingUp, BarChart3, Newspaper, Wallet, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,8 +31,7 @@ import type {
 } from "@shared/schema";
 
 export default function UserDashboard() {
-  const { user, logout, refreshUser } = useAuth();
-  const [, setLocation] = useLocation();
+  const { user, refreshUser } = useAuth();
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
@@ -112,11 +109,6 @@ export default function UserDashboard() {
     };
   }, [toast]);
 
-  const handleLogout = async () => {
-    await logout();
-    setLocation("/login");
-  };
-
   const handleStockClick = (stock: StockWithChange) => {
     setSelectedStock(stock);
     setIsOrderModalOpen(true);
@@ -156,14 +148,6 @@ export default function UserDashboard() {
               </span>
             </div>
             <ThemeToggle />
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleLogout}
-              data-testid="button-logout"
-            >
-              <LogOut className="h-4 w-4" />
-            </Button>
           </div>
         </div>
       </header>

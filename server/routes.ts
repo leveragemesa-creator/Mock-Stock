@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { Server as SocketIOServer } from "socket.io";
 import bcrypt from "bcrypt";
 import session from "express-session";
-import { storage } from "./storage";
+import { storage, DEFAULT_USER_ID } from "./storage";
 
 declare module "express-session" {
   interface SessionData {
@@ -41,10 +41,10 @@ export async function registerRoutes(
     });
   });
 
-  // Auth middleware
+  // Auth middleware — falls back to the default demo user when no session exists
   const requireAuth = (req: Request, res: Response, next: Function) => {
     if (!req.session.userId) {
-      return res.status(401).json({ message: "Unauthorized" });
+      req.session.userId = DEFAULT_USER_ID;
     }
     next();
   };
